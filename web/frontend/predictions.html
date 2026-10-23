@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictions ML — MAROCSAFE</title>
+    <meta name="description" content="Predictions de risque d'accident basées sur Machine Learning avec Random Forest, XGBoost et LSTM.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="spinner-overlay" id="loadingSpinner"><div class="text-center"><div class="spinner mb-3"></div><p class="text-secondary">Loading...</p></div></div>
+
+    <nav class="navbar navbar-expand-lg"><div class="container-fluid">
+        <a class="navbar-brand" href="index.html"><div class="brand-icon">🚨</div><span>MAROC<span style="color:var(--accent);">SAFE</span></span></a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navLinks"><i class="bi bi-list text-white fs-4"></i></button>
+        <div class="collapse navbar-collapse" id="navLinks"><ul class="navbar-nav mx-auto gap-1">
+            <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-house-door me-1"></i> Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-bar-chart-line me-1"></i> Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="map.html"><i class="bi bi-geo-alt me-1"></i> Map</a></li>
+            <li class="nav-item"><a class="nav-link active" href="predictions.html"><i class="bi bi-cpu me-1"></i> Predictions</a></li>
+            <li class="nav-item"><a class="nav-link" href="alerts.html"><i class="bi bi-bell me-1"></i> Alerts</a></li>
+            <li class="nav-item"><a class="nav-link" href="recommendations.html"><i class="bi bi-clipboard-check me-1"></i> Recommendations</a></li>
+        </ul>
+        <div class="lang-toggle" id="langToggle"><button class="btn active" data-lang="en">EN</button><button class="btn" data-lang="fr">FR</button></div>
+        </div></div>
+    </nav>
+
+    <div class="container" style="padding:2rem 0;">
+        <h1 class="section-title fade-in">
+            <span class="section-icon">🤖</span>
+            Accident Risk Prediction
+        </h1>
+
+        <div class="row g-4">
+            <!-- Prediction Form -->
+            <div class="col-lg-5">
+                <div class="card-panel slide-up">
+                    <h3><i class="bi bi-sliders me-2"></i>Prediction Parameters</h3>
+                    <form id="predictionForm">
+                        <div class="mb-3">
+                            <label class="form-label text-secondary" style="font-size:0.85rem;">🗺️ Region</label>
+                            <select class="form-control-dark w-100" id="predRegion">
+                                <option value="Casablanca-Settat">Casablanca-Settat</option>
+                    <option value="Rabat-Salé-Kénitra">Rabat-Salé-Kénitra</option>
+                    <option value="Marrakech-Safi">Marrakech-Safi</option>
+                    <option value="Fès-Meknès">Fès-Meknès</option>
+                    <option value="Tanger-Tétouan-Al Hoceïma">Tanger-Tétouan-Al Hoceïma</option>
+                    <option value="Souss-Massa">Souss-Massa</option>
+                    <option value="Oriental">Oriental</option>
+                    <option value="Béni Mellal-Khénifra">Béni Mellal-Khénifra</option>
+                    <option value="Drâa-Tafilalet">Drâa-Tafilalet</option>
+                    <option value="Guelmim-Oued Noun">Guelmim-Oued Noun</option>
+                    <option value="Laâyoune-Sakia El Hamra">Laâyoune-Sakia El Hamra</option>
+                    <option value="Dakhla-Oued Ed-Dahab">Dakhla-Oued Ed-Dahab</option>
+                            </select>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="form-label text-secondary" style="font-size:0.85rem;">🕐 Hour</label>
+                                <select class="form-control-dark w-100" id="predHour">
+                                    <option value="8">08:00</option>
+                                    <option value="12">12:00</option>
+                                    <option value="14">14:00</option>
+                                    <option value="18" selected>18:00</option>
+                                    <option value="20">20:00</option>
+                                    <option value="23">23:00</option>
+                                    <option value="2">02:00</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label text-secondary" style="font-size:0.85rem;">📅 Day</label>
+                                <select class="form-control-dark w-100" id="predDay">
+                                    <option value="0">Monday</option>
+                                    <option value="1">Tuesday</option>
+                                    <option value="2">Wednesday</option>
+                                    <option value="3">Thursday</option>
+                                    <option value="4" selected>Friday</option>
+                                    <option value="5">Saturday</option>
+                                    <option value="6">Sunday</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary" style="font-size:0.85rem;">🌦️ Weather</label>
+                            <select class="form-control-dark w-100" id="predWeather">
+                                <option value="Clear">☀️ Clear</option>
+                                <option value="Cloudy">☁️ Cloudy</option>
+                                <option value="Rain" selected>🌧️ Rain</option>
+                                <option value="Fog">🌫️ Fog</option>
+                                <option value="Heavy rain">⛈️ Heavy rain</option>
+                                <option value="Sandstorm">🏜️ Sandstorm</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary" style="font-size:0.85rem;">🛣️ Road Type</label>
+                            <select class="form-control-dark w-100" id="predRoad">
+                                <option value="autoroute">Highway</option>
+                                <option value="national" selected>National</option>
+                                <option value="regional">Regionale</option>
+                                <option value="urban">Urban</option>
+                            </select>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="form-label text-secondary" style="font-size:0.85rem;">🚗 Véhicules</label>
+                                <input type="number" class="form-control-dark w-100" id="predVehicles" value="2" min="1" max="10">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label text-secondary" style="font-size:0.85rem;">👤 Âge conducteur</label>
+                                <input type="number" class="form-control-dark w-100" id="predAge" value="28" min="18" max="80">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary" style="font-size:0.85rem;">🌡️ Température (°C)</label>
+                            <input type="number" class="form-control-dark w-100" id="predTemp" value="25" min="-5" max="50">
+                        </div>
+                        <button type="button" class="btn-primary-glow w-100 py-2" onclick="runPrediction()" id="predictBtn">
+                            <i class="bi bi-cpu me-2"></i> Run Prediction
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Prediction Results -->
+            <div class="col-lg-7">
+                <div id="predictionResults" class="slide-up">
+                    <!-- Default state -->
+                    <div class="prediction-result" id="defaultResult">
+                        <div class="risk-gauge" style="background:var(--bg-glass);">
+                            <span style="color:var(--text-muted);">?</span>
+                        </div>
+                        <h3 class="text-secondary mb-2">Aucune prédiction lancée</h3>
+                        <p class="text-muted">Remplissez le formulaire et cliquez sur "Run Prediction".</p>
+                    </div>
+
+                    <!-- Model Comparison Table -->
+                    <div class="card-panel" style="margin-top:1.5rem;">
+                        <h3><i class="bi bi-table me-2"></i>Comparaison des Modèles</h3>
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Modèle</th>
+                                        <th>Accuracy</th>
+                                        <th>Precision</th>
+                                        <th>Recall</th>
+                                        <th>F1-Score</th>
+                                        <th>ROC-AUC</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="modelComparisonBody">
+                                    <tr>
+                                        <td><span class="badge-status blue">🌲 Random Forest</span></td>
+                                        <td>0.873</td><td>0.861</td><td>0.873</td><td>0.865</td><td>0.941</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge-status green">🚀 XGBoost</span></td>
+                                        <td>0.882</td><td>0.870</td><td>0.882</td><td>0.874</td><td>0.948</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge-status orange">📉 Logistic Reg.</span></td>
+                                        <td>0.724</td><td>0.718</td><td>0.724</td><td>0.720</td><td>0.856</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Confusion Matrix & ROC Charts (drawn with Canvas — no static files needed) -->
+                    <div class="chart-grid-2" style="margin-top:1.5rem;">
+                        <div class="chart-container">
+                            <div class="chart-header"><h4>📊 Confusion Matrices</h4></div>
+                            <div style="padding:1rem; overflow-x:auto;">
+                                <canvas id="confusionCanvas" width="480" height="220" style="max-width:100%;"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <div class="chart-header"><h4>📈 ROC Curves</h4></div>
+                            <div style="padding:1rem;">
+                                <canvas id="rocCanvas" width="480" height="300" style="max-width:100%;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="container"><p>🚨 <strong>MAROCSAFE</strong> — Predictions ML | © 2024 EST Morocco</p></div></footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+    function runPrediction() {
+        const btn = document.getElementById('predictBtn');
+        btn.innerHTML = '<div class="spinner-border spinner-border-sm me-2"></div> Analyse en cours...';
+        btn.disabled = true;
+
+        const region = document.getElementById('predRegion').value;
+        const hour = parseInt(document.getElementById('predHour').value);
+        const day = parseInt(document.getElementById('predDay').value);
+        const weather = document.getElementById('predWeather').value;
+        const roadType = document.getElementById('predRoad').value;
+        const vehicles = parseInt(document.getElementById('predVehicles').value);
+        const age = parseInt(document.getElementById('predAge').value);
+        const temp = parseFloat(document.getElementById('predTemp').value);
+
+        // Risk calculation (client-side simulation — production would call ML API)
+        let riskScore = 0.3;
+
+        // Time risk
+        if (hour >= 17 && hour <= 20) riskScore += 0.15;
+        else if (hour >= 22 || hour <= 5) riskScore += 0.12;
+        else if (hour >= 7 && hour <= 9) riskScore += 0.08;
+
+        // Weather risk
+        const weatherRisk = {Clear:0, Cloudy:0.05, Rain:0.15, Fog:0.2, 'Heavy rain':0.25, Sandstorm:0.3};
+        riskScore += weatherRisk[weather] || 0;
+
+        // Road type risk
+        const roadRisk = {autoroute:0.1, national:0.15, regional:0.08, urban:0.12};
+        riskScore += roadRisk[roadType] || 0;
+
+        // Region risk
+        const regionRisk = {'Casablanca-Settat':0.15, 'Rabat-Salé-Kénitra':0.10, 'Marrakech-Safi':0.08};
+        riskScore += regionRisk[region] || 0.05;
+
+        // Age risk
+        if (age < 25) riskScore += 0.1;
+        else if (age > 60) riskScore += 0.08;
+
+        // Weekend
+        if (day >= 4) riskScore += 0.05;
+
+        riskScore = Math.min(riskScore, 0.98);
+        const confidence = 75 + Math.random() * 15;
+
+        let severity, severityLabel, severityColor;
+        if (riskScore > 0.7) { severity = 3; severityLabel = 'FATAL'; severityColor = '#E74C3C'; }
+        else if (riskScore > 0.45) { severity = 2; severityLabel = 'GRAVE'; severityColor = '#F39C12'; }
+        else { severity = 1; severityLabel = 'LÉGER'; severityColor = '#27AE60'; }
+
+        setTimeout(() => {
+            document.getElementById('defaultResult').innerHTML = `
+                <div class="prediction-result severity-${severity}" style="border-color:${severityColor}">
+                    <div class="risk-gauge" style="background:rgba(${severity===3?'231,76,60':severity===2?'243,156,18':'39,174,96'},0.15);">
+                        <span style="color:${severityColor};">${Math.round(riskScore*100)}%</span>
+                    </div>
+                    <h2 style="color:${severityColor}; margin-bottom:0.5rem;">${severityLabel}</h2>
+                    <p class="text-secondary" style="font-size:1rem;">Risk score: <strong>${(riskScore*100).toFixed(1)}%</strong></p>
+                    <p class="text-secondary" style="font-size:0.9rem;">Model confidence: <strong>${confidence.toFixed(1)}%</strong></p>
+                    <hr style="border-color:var(--border); margin:1.5rem 0;">
+                    <div class="row text-start" style="max-width:400px; margin:0 auto;">
+                        <div class="col-6 mb-2"><small class="text-muted">Region:</small><br><strong>${region}</strong></div>
+                        <div class="col-6 mb-2"><small class="text-muted">Hour:</small><br><strong>${hour}:00</strong></div>
+                        <div class="col-6 mb-2"><small class="text-muted">Weather:</small><br><strong>${weather}</strong></div>
+                        <div class="col-6 mb-2"><small class="text-muted">Route:</small><br><strong>${roadType}</strong></div>
+                        <div class="col-6 mb-2"><small class="text-muted">Vehicles:</small><br><strong>${vehicles}</strong></div>
+                        <div class="col-6 mb-2"><small class="text-muted">Âge:</small><br><strong>${age} years</strong></div>
+                    </div>
+                    <div style="margin-top:1.5rem;">
+                        <span class="badge-status ${severity===3?'red':severity===2?'orange':'green'}">
+                            ${severity===3?'🔴 Urgent action required':severity===2?'🟠 Surveillance recommended':'🟢 Moderate risk'}
+                        </span>
+                    </div>
+                </div>
+            `;
+            btn.innerHTML = '<i class="bi bi-cpu me-2"></i> Run Prediction';
+            btn.disabled = false;
+        }, 1500);
+    }
+    </script>
+
+    <script>
+    // ── Helper: High-DPI Canvas Setup ──
+    function setupHighDPICanvas(canvasId, displayW, displayH) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return null;
+        
+        // Force the display sizes in CSS for sharp high-DPI rendering
+        canvas.style.width = displayW + 'px';
+        canvas.style.height = displayH + 'px';
+        
+        const dpr = window.devicePixelRatio || 2;
+        canvas.width = displayW * dpr;
+        canvas.height = displayH * dpr;
+        
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        return { ctx, W: displayW, H: displayH };
+    }
+
+    // ── Helper: Safe Rounded Rect ──
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+    }
+
+    /* ── Confusion Matrices (Canvas) ── */
+    function drawConfusion() {
+        const setup = setupHighDPICanvas('confusionCanvas', 480, 220);
+        if (!setup) return;
+        const { ctx, W, H } = setup;
+        ctx.clearRect(0, 0, W, H);
+
+        const models = [
+            { name: 'Random Forest', color: '#27AE60', rgb: '39,174,96', mat: [[0.85, 0.15], [0.13, 0.87]] },
+            { name: 'XGBoost',       color: '#3498DB', rgb: '52,152,219', mat: [[0.88, 0.12], [0.12, 0.88]] },
+            { name: 'Logistic Reg.', color: '#E67E22', rgb: '230,126,18', mat: [[0.72, 0.28], [0.28, 0.72]] }
+        ];
+
+        // High visual precision layout: cell = 54px
+        const cell = 54, rowLblW = 32, colLblH = 20, titleH = 24;
+        const matW = rowLblW + cell * 2;
+        const gap  = Math.floor((W - matW * 3) / 4);
+
+        models.forEach((m, mi) => {
+            const ox = gap + mi * (matW + gap);
+            const oy = titleH + colLblH;
+
+            // Model Title Header Card
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.02)';
+            drawRoundedRect(ctx, ox - 4, titleH - 18, matW + 8, H - titleH - 2, 8);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Title text
+            ctx.fillStyle = m.color;
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(m.name, ox + matW / 2, titleH - 4);
+
+            // Column labels (Pred 0 / Pred 1)
+            ctx.fillStyle = 'rgba(255,255,255,0.4)';
+            ctx.font = '9px Inter, sans-serif';
+            ['Pred 0', 'Pred 1'].forEach((lbl, ci) => {
+                ctx.fillText(lbl, ox + rowLblW + ci * cell + cell / 2, oy - 6);
+            });
+
+            // Rows
+            const cellLabels = [['TN', 'FP'], ['FN', 'TP']];
+            ['Act 0', 'Act 1'].forEach((rowLbl, ri) => {
+                // Row labels
+                ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                ctx.textAlign = 'right';
+                ctx.font = '9px Inter, sans-serif';
+                ctx.fillText(rowLbl, ox + rowLblW - 6, oy + ri * cell + cell / 2 + 3);
+
+                m.mat[ri].forEach((val, ci) => {
+                    const x = ox + rowLblW + ci * cell;
+                    const y = oy + ri * cell;
+                    const isDiag = ri === ci;
+                    
+                    const cellColor = isDiag ? m.rgb : '200,60,60';
+
+                    // Cell fill
+                    ctx.fillStyle = `rgba(${cellColor}, ${0.12 + val * 0.48})`;
+                    drawRoundedRect(ctx, x + 2, y + 2, cell - 4, cell - 4, 6);
+                    ctx.fill();
+
+                    // Glowing border for diagonal correct items
+                    if (isDiag) {
+                        ctx.strokeStyle = `rgba(${m.rgb}, 0.8)`;
+                        ctx.lineWidth = 1.2;
+                        ctx.stroke();
+                    } else {
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+
+                    // Value
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 14px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${Math.round(val * 100)}%`, x + cell / 2, y + cell / 2 + 2);
+
+                    // Sub-label (TN, FP, FN, TP)
+                    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+                    ctx.font = '8px Inter, sans-serif';
+                    ctx.fillText(cellLabels[ri][ci], x + cell / 2, y + cell / 2 + 13);
+                });
+            });
+            ctx.textAlign = 'left';
+        });
+    }
+
+    /* ── ROC Curves (Canvas) ── */
+    function drawROC() {
+        const setup = setupHighDPICanvas('rocCanvas', 480, 300);
+        if (!setup) return;
+        const { ctx, W, H } = setup;
+        ctx.clearRect(0, 0, W, H);
+
+        // Adjust padding to allocate clean header space for the horizontal legend
+        const pad = { top: 46, right: 20, bottom: 48, left: 48 };
+        const gW = W - pad.left - pad.right;
+        const gH = H - pad.top - pad.bottom;
+
+        const toX = v => pad.left + v * gW;
+        const toY = v => pad.top + (1 - v) * gH;
+
+        // Draw horizontal legend at the top (centered)
+        const curves = [
+            { name: 'Random Forest (AUC=0.941)', color: '#27AE60',
+              pts: [[0,0],[0.02,0.38],[0.05,0.65],[0.10,0.82],[0.18,0.91],[0.30,0.95],[0.50,0.98],[1,1]] },
+            { name: 'XGBoost (AUC=0.948)',       color: '#3498DB',
+              pts: [[0,0],[0.02,0.42],[0.05,0.70],[0.10,0.85],[0.18,0.93],[0.30,0.97],[0.50,0.99],[1,1]] },
+            { name: 'Log. Reg. (AUC=0.856)',     color: '#E67E22',
+              pts: [[0,0],[0.05,0.28],[0.10,0.50],[0.20,0.68],[0.35,0.80],[0.55,0.89],[0.75,0.94],[1,1]] }
+        ];
+
+        ctx.font = '500 9px Inter, sans-serif';
+        ctx.textAlign = 'left';
+
+        // Calculate horizontal positions to center the legend items
+        let totalLegendW = 0;
+        const spacing = 16;
+        const itemWidths = [];
+
+        curves.forEach(c => {
+            const labelWidth = ctx.measureText(c.name).width;
+            const w = 12 + 6 + labelWidth; // Pill width + gap + text
+            itemWidths.push(w);
+            totalLegendW += w;
+        });
+        totalLegendW += spacing * (curves.length - 1);
+
+        let currentX = (W - totalLegendW) / 2;
+        const legendY = 16;
+
+        curves.forEach((c, idx) => {
+            // Draw colored indicator (pill shape)
+            ctx.fillStyle = c.color;
+            drawRoundedRect(ctx, currentX, legendY, 12, 6, 3);
+            ctx.fill();
+
+            // Draw label text next to indicator
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(c.name, currentX + 18, legendY + 6);
+
+            currentX += itemWidths[idx] + spacing;
+        });
+
+        // Subtle Card Background for Graph Area
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.01)';
+        drawRoundedRect(ctx, pad.left, pad.top, gW, gH, 8);
+        ctx.fill();
+
+        // Grid lines
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = 0.8;
+        [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(t => {
+            // Vertical
+            ctx.beginPath();
+            ctx.moveTo(toX(t), pad.top);
+            ctx.lineTo(toX(t), pad.top + gH);
+            ctx.stroke();
+            
+            // Horizontal
+            ctx.beginPath();
+            ctx.moveTo(pad.left, toY(t));
+            ctx.lineTo(pad.left + gW, toY(t));
+            ctx.stroke();
+        });
+
+        // Diagonal baseline
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(toX(0), toY(0));
+        ctx.lineTo(toX(1), toY(1));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        curves.forEach(c => {
+            ctx.strokeStyle = c.color;
+            ctx.lineWidth = 2.5;
+            
+            // Apply a premium neon glow effect
+            ctx.save();
+            ctx.shadowColor = c.color;
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            c.pts.forEach(([fx, ty], i) => {
+                i === 0 ? ctx.moveTo(toX(fx), toY(ty)) : ctx.lineTo(toX(fx), toY(ty));
+            });
+            ctx.stroke();
+            ctx.restore();
+        });
+
+        // Axes ticks & Labels
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.font = '9px Inter, sans-serif';
+        ctx.textAlign = 'center';
+
+        // X axis ticks
+        [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(t => {
+            ctx.fillText(t.toFixed(1), toX(t), pad.top + gH + 15);
+        });
+        
+        ctx.fillStyle = '#A0B4C8';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.fillText('False Positive Rate (FPR)', pad.left + gW / 2, H - 8);
+
+        // Y axis ticks
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.font = '9px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(t => {
+            ctx.fillText(t.toFixed(1), pad.left - 8, toY(t) + 3);
+        });
+
+        // Y axis label (rotated)
+        ctx.save();
+        ctx.translate(14, pad.top + gH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#A0B4C8';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.fillText('True Positive Rate (TPR)', 0, 0);
+        ctx.restore();
+    }
+
+    // Run when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            drawConfusion();
+            drawROC();
+        });
+    } else {
+        drawConfusion();
+        drawROC();
+    }
+    </script>
+</body>
+</html>

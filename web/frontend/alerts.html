@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerts — MAROCSAFE</title>
+    <meta name="description" content="Real-time alert system for road accident prevention in Morocco.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="spinner-overlay" id="loadingSpinner"><div class="text-center"><div class="spinner mb-3"></div><p class="text-secondary">Loading...</p></div></div>
+
+    <nav class="navbar navbar-expand-lg"><div class="container-fluid">
+        <a class="navbar-brand" href="index.html"><div class="brand-icon">🚨</div><span>MAROC<span style="color:var(--accent);">SAFE</span></span></a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navLinks"><i class="bi bi-list text-white fs-4"></i></button>
+        <div class="collapse navbar-collapse" id="navLinks"><ul class="navbar-nav mx-auto gap-1">
+            <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-house-door me-1"></i> Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-bar-chart-line me-1"></i> Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="map.html"><i class="bi bi-geo-alt me-1"></i> Map</a></li>
+            <li class="nav-item"><a class="nav-link" href="predictions.html"><i class="bi bi-cpu me-1"></i> Predictions</a></li>
+            <li class="nav-item"><a class="nav-link active" href="alerts.html"><i class="bi bi-bell me-1"></i> Alerts</a></li>
+            <li class="nav-item"><a class="nav-link" href="recommendations.html"><i class="bi bi-clipboard-check me-1"></i> Recommendations</a></li>
+        </ul>
+        <div class="lang-toggle" id="langToggle"><button class="btn active" data-lang="en">EN</button><button class="btn" data-lang="fr">FR</button></div>
+        </div></div>
+    </nav>
+
+    <div class="container" style="padding:2rem 0;">
+        <h1 class="section-title fade-in">
+            <span class="section-icon">🔔</span>
+            Real-Time Alert System
+        </h1>
+
+        <!-- Alert Stats -->
+        <div class="kpi-grid stagger-children">
+            <div class="kpi-card kpi-danger pulse">
+                <div class="kpi-icon">🔴</div>
+                <div class="kpi-value">3</div>
+                <div class="kpi-label">Red Alerts</div>
+            </div>
+            <div class="kpi-card kpi-warning">
+                <div class="kpi-icon">🟠</div>
+                <div class="kpi-value">8</div>
+                <div class="kpi-label">Orange Alerts</div>
+            </div>
+            <div class="kpi-card kpi-success">
+                <div class="kpi-icon">🟡</div>
+                <div class="kpi-value">5</div>
+                <div class="kpi-label">Preventive Alerts</div>
+            </div>
+            <div class="kpi-card kpi-info">
+                <div class="kpi-icon">✅</div>
+                <div class="kpi-value">42</div>
+                <div class="kpi-label">Resolved (30d)</div>
+            </div>
+        </div>
+
+        <div class="row g-4" style="margin-top:1rem;">
+            <!-- Active Alerts -->
+            <div class="col-lg-7">
+                <h2 class="section-title"><span class="section-icon">⚡</span> Active Alerts</h2>
+                <div id="activeAlerts" class="stagger-children">
+                    <div class="alert-card alert-red">
+                        <div class="alert-icon">🔴</div>
+                        <div class="alert-body">
+                            <h4>RED ALERT — Casablanca-Settat, A1</h4>
+                            <p>Risk score: <strong>92%</strong> | Confidence: 87%</p>
+                            <p>Action: Deploy road safety units immediately</p>
+                            <span class="alert-time"><i class="bi bi-clock me-1"></i>12 minutes ago</span>
+                        </div>
+                        <button class="btn-primary-glow" style="font-size:0.75rem; padding:4px 12px; margin-left:auto;">Resolve</button>
+                    </div>
+                    <div class="alert-card alert-red">
+                        <div class="alert-icon">🔴</div>
+                        <div class="alert-body">
+                            <h4>IMMEDIATE ALERT — Rabat-Salé-Kénitra, N1</h4>
+                            <p>4 accidents in the same zone within 24h</p>
+                            <p>Action: Urgent preventive intervention</p>
+                            <span class="alert-time"><i class="bi bi-clock me-1"></i>28 minutes ago</span>
+                        </div>
+                        <button class="btn-primary-glow" style="font-size:0.75rem; padding:4px 12px; margin-left:auto;">Resolve</button>
+                    </div>
+                    <div class="alert-card alert-orange">
+                        <div class="alert-icon">🟠</div>
+                        <div class="alert-body">
+                            <h4>ORANGE ALERT — Marrakech-Safi, N9</h4>
+                            <p>Risk score: <strong>68%</strong> | Confidence: 81%</p>
+                            <p>Action: Increased surveillance recommended</p>
+                            <span class="alert-time"><i class="bi bi-clock me-1"></i>1 hour ago</span>
+                        </div>
+                        <button class="btn-primary-glow" style="font-size:0.75rem; padding:4px 12px; margin-left:auto;">Resolve</button>
+                    </div>
+                    <div class="alert-card alert-orange">
+                        <div class="alert-icon">🟠</div>
+                        <div class="alert-body">
+                            <h4>ORANGE ALERT — Fès-Meknès, N8</h4>
+                            <p>Risk score: <strong>61%</strong> | Confidence: 78%</p>
+                            <p>Action: Additional patrols recommended</p>
+                            <span class="alert-time"><i class="bi bi-clock me-1"></i>2 hours ago</span>
+                        </div>
+                        <button class="btn-primary-glow" style="font-size:0.75rem; padding:4px 12px; margin-left:auto;">Resolve</button>
+                    </div>
+                    <div class="alert-card alert-green">
+                        <div class="alert-icon">🟡</div>
+                        <div class="alert-body">
+                            <h4>PREVENTIVE ALERT — Souss-Massa, N10</h4>
+                            <p>Bad weather conditions (Heavy rain) + high risk zone</p>
+                            <p>Action: Reinforce signaling and reduce speed limits</p>
+                            <span class="alert-time"><i class="bi bi-clock me-1"></i>3 hours ago</span>
+                        </div>
+                        <button class="btn-primary-glow" style="font-size:0.75rem; padding:4px 12px; margin-left:auto;">Resolve</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Send Alert + History -->
+            <div class="col-lg-5">
+                <h2 class="section-title"><span class="section-icon">📤</span> Send an Alert</h2>
+                <div class="card-panel">
+                    <form id="sendAlertForm">
+                        <div class="mb-3">
+                            <label class="form-label text-secondary" style="font-size:0.85rem;">Region</label>
+                            <select class="form-control-dark w-100" id="alertRegion">
+                                <option>Casablanca-Settat</option>
+                                <option>Rabat-Salé-Kénitra</option>
+                                <option>Marrakech-Safi</option>
+                                <option>Fès-Meknès</option>
+                                <option>Tanger-Tétouan-Al Hoceïma</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary" style="font-size:0.85rem;">Level</label>
+                            <select class="form-control-dark w-100" id="alertLevel">
+                                <option value="RED">🔴 Red (Critical)</option>
+                                <option value="ORANGE">🟠 Orange (High)</option>
+                                <option value="PREVENTIVE">🟡 Preventive</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary" style="font-size:0.85rem;">Message</label>
+                            <textarea class="form-control-dark w-100" id="alertMessage" rows="3" placeholder="Alert description..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary" style="font-size:0.85rem;">Recipients</label>
+                            <input type="text" class="form-control-dark w-100" id="alertRecipients" placeholder="email@example.com">
+                        </div>
+                        <button type="button" class="btn-danger-glow w-100" onclick="sendAlert()">
+                            <i class="bi bi-send me-2"></i> Send Alert
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Alert History -->
+                <h2 class="section-title" style="margin-top:2rem;"><span class="section-icon">📜</span> History</h2>
+                <div class="card-panel" style="max-height:300px; overflow-y:auto;">
+                    <table class="data-table" style="font-size:0.8rem;">
+                        <thead><tr><th>Date</th><th>Zone</th><th>Level</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>2024-11-15</td><td>Casablanca, A1</td><td><span class="badge-status red">RED</span></td><td><span class="badge-status green">Resolved</span></td></tr>
+                            <tr><td>2024-11-14</td><td>Rabat, N1</td><td><span class="badge-status orange">ORANGE</span></td><td><span class="badge-status green">Resolved</span></td></tr>
+                            <tr><td>2024-11-14</td><td>Marrakech, N9</td><td><span class="badge-status red">RED</span></td><td><span class="badge-status green">Resolved</span></td></tr>
+                            <tr><td>2024-11-13</td><td>Fès, N8</td><td><span class="badge-status orange">ORANGE</span></td><td><span class="badge-status green">Resolved</span></td></tr>
+                            <tr><td>2024-11-12</td><td>Tanger, N2</td><td><span class="badge-status blue">PREVENTIVE</span></td><td><span class="badge-status green">Resolved</span></td></tr>
+                            <tr><td>2024-11-11</td><td>Agadir, N10</td><td><span class="badge-status red">RED</span></td><td><span class="badge-status green">Resolved</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer"><div class="container"><p>🚨 <strong>MAROCSAFE</strong> — Alert System | © 2024 EST Morocco</p></div></footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Handle Resolve Buttons
+        document.getElementById('activeAlerts').addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON' && e.target.textContent.trim() === 'Resolve') {
+                const card = e.target.closest('.alert-card');
+                if (card) {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        card.remove();
+                        window.showNotification("Alert Resolved", "The alert has been marked as resolved.", "success");
+                    }, 500);
+                }
+            }
+        });
+    });
+
+    function sendAlert() {
+        const region = document.getElementById('alertRegion').value;
+        const level = document.getElementById('alertLevel').value;
+        const message = document.getElementById('alertMessage').value;
+        if (!message) { window.showNotification("Error", "Please enter a message", "danger"); return; }
+
+        const levelMap = {RED:'alert-red', ORANGE:'alert-orange', PREVENTIVE:'alert-green'};
+        const iconMap = {RED:'🔴', ORANGE:'🟠', PREVENTIVE:'🟡'};
+
+        const newAlert = document.createElement('div');
+        newAlert.className = `alert-card ${levelMap[level]} fade-in`;
+        newAlert.innerHTML = `
+            <div class="alert-icon">${iconMap[level]}</div>
+            <div class="alert-body">
+                <h4>ALERT ${level} — ${region}</h4>
+                <p>${message}</p>
+                <span class="alert-time"><i class="bi bi-clock me-1"></i>Just now</span>
+            </div>
+            <button class="btn-primary-glow" style="font-size:0.75rem; padding:4px 12px; margin-left:auto;">Resolve</button>
+        `;
+        document.getElementById('activeAlerts').prepend(newAlert);
+        document.getElementById('alertMessage').value = '';
+        window.showNotification("Alert Sent", "Your alert has been broadcast successfully.", "success");
+    }
+    </script>
+</body>
+</html>
