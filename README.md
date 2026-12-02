@@ -1,5 +1,7 @@
 # 🚨 MAROCSAFE — Moroccan Road Accident Prevention & Prediction System
 
+Note: the dataset in this project is synthetic (generated to model realistic Moroccan accident distributions).
+
 <div align="center">
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -128,8 +130,7 @@ MAROCSAFE is a comprehensive data science platform that combines machine learnin
 ### Step 1: Clone & Setup Python Environment
 
 ```bash
-git clone https://github.com/your-repo/moroccan-accident-prevention.git
-cd moroccan-accident-prevention
+git clone https://github.com/AbdeBenlm/MAROCSAFE-Road-Accident-Prediction.git
 
 # Create virtual environment
 python -m venv venv
